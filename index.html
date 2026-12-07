@@ -71,6 +71,9 @@
   .tag.chk{background:var(--warnbg);color:var(--warn)}
   .grp{font-size:17px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;margin:24px 0 10px}
   .grp:first-of-type{margin-top:0}
+  details.calc{margin-top:12px;font-size:13px}
+  details.calc summary{cursor:pointer;color:var(--muted)}
+  details.calc .cl{margin-top:6px;font-variant-numeric:tabular-nums}
   .src{color:var(--muted);font-size:11px;margin-left:4px}
   .ctl{margin-top:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   .eq2{font-size:13px;opacity:.85;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -132,9 +135,12 @@
       <div class="big">
         <div class="lbl">Wskaźnik konkursowy (szt. / paragon)</div>
         <div class="val" id="idx">–</div>
-        <div class="eq" id="eq">&nbsp;</div>
-        <div class="eq2" id="eq2"></div>
       </div>
+      <details class="calc">
+        <summary>Pokaż obliczenia</summary>
+        <div class="cl" id="eq">&nbsp;</div>
+        <div class="cl" id="eq2"></div>
+      </details>
       <div class="gen"><div><span>Wskaźnik ogólny z systemu</span><br><b id="gidx">–</b></div><div id="geq" style="align-self:center"></div></div>
       <div class="warn" id="warn"></div>
     </div>
