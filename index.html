@@ -219,8 +219,8 @@ function loadStoredPrices(){
 
 var MIN_PRICE = 10;   // próg ceny jednostkowej (poniżej = nie liczy się)
 var MAX_N = 9;        // ,99 … ,91 = 1…9 szt.
-var BRAND_MAXN = { "RUNTO": 30, "MARMAT": 30 };   // marki sprzedawane w dużych ilościach: do 30 szt. (końcówka ,99 … ,70)
-var RUNTO_PRICE_CENTS = 999;                       // RUNTO = ogrzewacz za 9,99 zł
+var BRAND_MAXN = { "MARMAT": 50 };   // marka sprzedawana w dużych ilościach: do 50 szt. (końcówka ,99 … ,50)
+var FIXED_999 = { "885313": 1, "1067899": 1 };     // dwa indeksy RUNTO (ogrzewacz) – zawsze po 9,99 zł
 var state = { rows: [], grid: null, meta: null, filter: "all" };
 var $ = function(id){ return document.getElementById(id); };
 
@@ -240,12 +240,12 @@ function intVal(id){ var v = parseInt($(id).value,10); return isNaN(v) ? null : 
 function intOr0(id){ var v = intVal(id); return v === null ? 0 : Math.max(0, v); }
 
 /* sztuki z końcówki kwoty: ,99→1 … ,91→9 (cena jednostkowa musi kończyć się na ,99); ,00 i ,49 → 1; inne → nietypowa (odd) */
-function readQty(abs, brand){
+function readQty(abs, brand, idKey){
   var cents = Math.round(abs*100), c = cents % 100;
   var b = String(brand || "").trim().toUpperCase();
   var maxN = BRAND_MAXN[b] || MAX_N;
-  if (b === "RUNTO" && cents % RUNTO_PRICE_CENTS === 0 && cents / RUNTO_PRICE_CENTS <= maxN)
-    return { qty: cents / RUNTO_PRICE_CENTS, kind: "typ", src: "marka (9,99 zł)" };
+  if (idKey && FIXED_999[idKey] && cents % 999 === 0 && cents >= 999)
+    return { qty: cents / 999, kind: "typ", src: "indeks po 9,99 zł" };
   if (c >= 100 - maxN && c <= 99){
     var n = 100 - c;
     if (cents % n === 0 && (cents / n) % 100 === 99) return { qty: n, kind: "typ", src: maxN > MAX_N && n > MAX_N ? "marka (do " + maxN + " szt.)" : "" };
@@ -307,7 +307,7 @@ function evalRow(r){
       e.flag = !divisible;
     } else if (divisible){ qty = Math.round(q); kind = "lista"; e.src = "lista"; }
   }
-  if (qty === undefined){ var rd = readQty(abs, r.brand); qty = rd.qty; kind = rd.kind; e.src = rd.src || "końcówka"; }
+  if (qty === undefined){ var rd = readQty(abs, r.brand, keyOf(r.id)); qty = rd.qty; kind = rd.kind; e.src = rd.src || "końcówka"; }
   if (r.override != null) qty = r.override;
   e.qty = qty; e.kind = kind; e.unit = abs / qty; e.signed = sign * qty;
   var isEmp = r.emp === null ? kind === "odd" : r.emp;
