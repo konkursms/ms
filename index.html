@@ -137,7 +137,6 @@
       </div>
       <div class="gen"><div><span>Wskaźnik ogólny z systemu</span><br><b id="gidx">–</b></div><div id="geq" style="align-self:center"></div></div>
       <div class="warn" id="warn"></div>
-      <div class="ctl" id="ctl"></div>
     </div>
 
     <details class="card">
@@ -364,13 +363,6 @@ function recalc(){
   if (netQty !== null && netQty < 0) warns.push("Sztuk do wskaźnika wyszło mniej niż 0 – sprawdź wpisane dane.");
   if (t.cChk) warns.push("Wierszy do sprawdzenia: " + t.cChk + " (szacunek sztuk – zobacz tabelę).");
   $("warn").textContent = warns.join(" ");
-
-  // kontrola: ile sztuk widać w pliku (+ karty, których w pliku nie ma) vs system
-  if (qty !== null){
-    var fileQty = t.fileGross - (t.retOn ? 0 : t.fileNeg) + cardQty;
-    $("ctl").textContent = "Kontrola: z pliku odczytano " + (fileQty - cardQty) + " szt. + karty " + cardQty + " = " + fileQty +
-      "; w systemie " + qty + " (różnica " + (qty - fileQty > 0 ? "+" : "") + (qty - fileQty) + ").";
-  } else $("ctl").textContent = "";
 
   // liczby w nawiasach to SZTUKI (nie indeksy)
   $("cAll").textContent = "("+t.fileGross+" szt.)"; $("cLow").textContent = "("+t.pLow+" szt.)";
