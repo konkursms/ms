@@ -329,10 +329,11 @@ function evalRow(r){
       e.flag = !divisible;
       if (promoOn() && q > 2 && !divisible){   /* kwota dzieli się równo przez cenę z listy = prawie na pewno bez rabatu, zostaje dokładna liczba */
         /* promocja: rabat zmienia końcówki, więc szacujemy sztuki; cena jednostkowa mieści się między 75% a 100% ceny z listy */
-        var lo = Math.ceil(q - 1e-9), hi = Math.floor(q / 0.75 + 1e-9);
+        /* dolna granica: nie mniej sztuk niż kwota ÷ cena z listy; górna: cena sztuki nie niższa niż 75% ceny z listy (z tolerancją 0,5 gr na zaokrąglenie do grosza) */
+        var lo = Math.ceil(q - 1e-9), hi = Math.max(lo, Math.floor(cents / (0.75 * pc - 0.5) + 1e-9));
         var pd = isBag(keyOf(r.id), pc) ? BAG_DISC : promoDisc(pc);
         var est = Math.round(q / (1 - pd / 100));
-        qty = Math.min(hi, Math.max(lo, est));
+        qty = Math.max(lo, Math.min(hi, est));
         e.flag = true; e.src = "szacunek (rabat " + pd + "%)";
       }
     } else if (divisible){ qty = Math.round(q); kind = "lista"; e.src = "lista"; }
