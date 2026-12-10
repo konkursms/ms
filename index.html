@@ -400,7 +400,7 @@ function recalc(){
   var netQty = (qty === null) ? null : qty - lowEff - empQty - cardQty - retQty;
   if (rec > 0 && qty !== null && netRec > 0){
     $("idx").textContent = fmt2(netQty / netRec);
-    $("eq").textContent = qty + " − " + lowEff + (empLow > 0 ? " (poniżej 10 zł, bez " + empLow + " pracowniczych) − " : " (poniżej 10 zł) − ") + empQty + " (prac.) − " + cardQty + " (karty)" +
+    $("eq").textContent = qty + " − " + lowEff + (empLow > 0 ? " (poniżej 10 zł, bez pracowniczych) − " : " (poniżej 10 zł) − ") + empQty + (empLow > 0 ? " (pracownicze, w tym " + empLow + " poniżej 10 zł) − " : " (prac.) − ") + cardQty + " (karty)" +
       " − " + retQty + " (zwroty)" + " = " + netQty + " szt.";
     $("eq2").textContent = "÷ " + netRec + " paragonów (" + rec + " − " + empRec + " prac. − " + cardRec + " karty)";
   } else {
