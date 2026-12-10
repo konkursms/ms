@@ -122,7 +122,9 @@
     <div class="grid">
       <div><label class="f" for="empRec">Paragony</label><input type="number" id="empRec" min="0" step="1"></div>
       <div><label class="f" for="empQty">Sztuki</label><input type="number" id="empQty" min="0" step="1"></div>
+      <div><label class="f" for="empLow">z tego poniżej 10 zł (sztuki)</label><input type="number" id="empLow" min="0" step="1"></div>
     </div>
+    <div class="hint">Jeśli wśród sztuk pracowniczych były produkty poniżej 10 zł, wpisz ich liczbę w trzecim polu – inaczej zostaną odjęte dwa razy. Jeśli takich produktów nie było, zostaw puste albo wpisz 0.</div>
     <div class="grp">Karty podarunkowe</div>
     <div class="grid">
       <div><label class="f" for="cardQty">Sprzedane sztuki</label><input type="number" id="cardQty" min="0" step="1"></div>
@@ -364,6 +366,8 @@ function recalc(){
   var t = evaluate();
   var rec = intVal("rec"), qty = intVal("qty");
   var empRec = intOr0("empRec"), empQty = intOr0("empQty"), cardQty = intOr0("cardQty"), cardRec = intOr0("cardRec");
+  var empLow = Math.max(0, Math.min(intOr0("empLow"), empQty, t.low));
+  var lowEff = t.low - empLow;
   var warns = [];
 
   if (rec > 0 && qty !== null){
@@ -373,10 +377,10 @@ function recalc(){
 
   var netRec = rec - empRec - cardRec;
   var retQty = t.retOn ? t.retQty : 0;
-  var netQty = (qty === null) ? null : qty - t.low - empQty - cardQty - retQty;
+  var netQty = (qty === null) ? null : qty - lowEff - empQty - cardQty - retQty;
   if (rec > 0 && qty !== null && netRec > 0){
     $("idx").textContent = fmt2(netQty / netRec);
-    $("eq").textContent = qty + " − " + t.low + " (poniżej 10 zł) − " + empQty + " (prac.) − " + cardQty + " (karty)" +
+    $("eq").textContent = qty + " − " + lowEff + (empLow > 0 ? " (poniżej 10 zł, bez " + empLow + " pracowniczych) − " : " (poniżej 10 zł) − ") + empQty + " (prac.) − " + cardQty + " (karty)" +
       (t.retOn ? " − " + retQty + " (zwroty)" : "") + " = " + netQty + " szt.";
     $("eq2").textContent = "÷ " + netRec + " paragonów (" + rec + " − " + empRec + " prac. − " + cardRec + " karty)";
   } else {
@@ -385,6 +389,7 @@ function recalc(){
     else if (qty === null) warns.push("Wpisz łączną liczbę sztuk z systemu.");
     else warns.push("Paragonów po odjęciach musi być więcej niż 0.");
   }
+  if (intOr0("empLow") > empQty) warns.push("Pole „z tego poniżej 10 zł” jest większe niż liczba sztuk pracowniczych.");
   if (netQty !== null && netQty < 0) warns.push("Sztuk do wskaźnika wyszło mniej niż 0 – sprawdź wpisane dane.");
   $("warn").textContent = warns.join(" ");
 
