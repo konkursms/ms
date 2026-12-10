@@ -41,6 +41,9 @@
   .ex{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-variant-numeric:tabular-nums}
   .sec{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px 16px;margin-top:14px;background:var(--rowhover)}
   .sec .grp{margin-top:0}
+  .reg{margin-top:14px;padding:12px 14px;border-left:4px solid var(--line);background:var(--rowhover);border-radius:8px;font-size:14px;color:var(--muted)}
+  .reg .rt{font-weight:600;color:var(--ink);margin-bottom:6px}
+  .reg ul{margin:4px 0 0;padding-left:20px}
   .ex .t{font-size:14px;color:var(--muted);margin-bottom:6px}
   .ex .exi{display:block;width:100%;max-width:420px;height:auto;margin:0;border:1px solid var(--line);border-radius:8px;background:#fff}
   .ex .r{display:flex;justify-content:space-between;gap:10px;padding:2px 0;white-space:nowrap}
@@ -175,6 +178,15 @@
       </details>
       <div class="gen"><div><span>Wskaźnik ogólny z systemu</span><br><b id="gidx">–</b></div><div id="geq" style="align-self:center"></div></div>
       <div class="warn" id="warn"></div>
+      <div class="reg">
+        <div class="rt">Z regulaminu – nie uwzględnia się:</div>
+        <ul>
+          <li>produktów o cenie jednostkowej poniżej 10 zł (cena przed naliczeniem rabatu i kuponu),</li>
+          <li>paragonów i produktów z zakupów pracowniczych,</li>
+          <li>kart podarunkowych i toreb zakupowych,</li>
+          <li>sztuki pomniejsza się o produkty zwrócone.</li>
+        </ul>
+      </div>
     </div>
 
     <details class="card">
@@ -362,7 +374,7 @@ function evalRow(r){
   }
   if (qty === undefined){
     if (sign < 0){ qty = 1; kind = "zwrot"; e.src = "zwrot = 1 szt."; }   /* zwrot droższej rzeczy: zawsze 1 szt. (kwota po rabacie nie pozwala odgadnąć ilości); można poprawić w tabeli lub polem z raportu ZZ */
-    else { var rd = readQty(abs, r.brand, keyOf(r.id)); qty = rd.qty; kind = rd.kind; e.src = rd.src || "końcówka"; }
+    else { qty = 1; kind = "poza listą"; e.src = "poza listą (nie liczy się do wyniku)"; }   /* produkt spoza listy „poniżej 10 zł” – ilość nie wpływa na wynik, więc nie zgadujemy */
   }
   if (r.override != null) qty = r.override;
   e.qty = qty; e.kind = kind; e.unit = abs / qty; e.signed = sign * qty;
@@ -418,9 +430,9 @@ function recalc(){
 
 function renderTable(){
   var f = state.filter, q = $("q").value.trim().toLowerCase();
-  var showName = f === "low";
+  var showName = f === "low", showQty = f === "low";   // w zakładce „Wszystkie” tylko kwoty, bez sztuk
   $("tbl").tHead.innerHTML = '<tr><th>Indeks</th>' + (showName ? '<th>Nazwa</th>' : '') +
-    '<th>Marka</th><th class="r">Kwota</th><th class="r">Szt.</th><th class="r">Cena jedn.</th></tr>';
+    '<th>Marka</th><th class="r">Kwota</th>' + (showQty ? '<th class="r">Szt.</th><th class="r">Cena jedn.</th>' : '') + '</tr>';
   var html = [];
   state.rows.forEach(function(r, i){
     var e = r.ev; if (!e) return;
@@ -428,8 +440,8 @@ function renderTable(){
     if (q && (r.id + " " + r.brand + (showName ? " " + nameOf(r.id) : "")).toLowerCase().indexOf(q) < 0) return;
     var z = e.cat === "zero";
     html.push('<tr><td>'+esc(r.id)+'</td>'+(showName ? '<td>'+esc(nameOf(r.id))+'</td>' : '')+'<td>'+esc(r.brand)+'</td><td class="r">'+money(r.amount)+'</td>'+
-      '<td class="r"><input class="szt'+(r.override!=null?' changed':'')+'" type="number" min="1" step="1" data-i="'+i+'" value="'+e.qty+'"></td>'+
-      '<td class="r">'+(z?"–":money(e.unit))+'</td></tr>');
+      (!showQty ? '</tr>' : '<td class="r"><input class="szt'+(r.override!=null?' changed':'')+'" type="number" min="1" step="1" data-i="'+i+'" value="'+e.qty+'"></td>'+
+      '<td class="r">'+(z?"–":money(e.unit))+'</td></tr>'));
   });
   $("tbl").tBodies[0].innerHTML = html.join("");
 }
